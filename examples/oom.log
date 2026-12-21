@@ -1,0 +1,7 @@
+(APIServer pid=1) INFO 12-21 09:14:02 [api_server.py:1814] vLLM API server version 0.35.0
+(APIServer pid=1) INFO 12-21 09:14:02 [utils.py:326] non-default args: {'model': 'Qwen/Qwen2.5-32B-Instruct', 'max_model_len': 32768}
+(EngineCore_DP0 pid=245) INFO 12-21 09:14:41 [gpu_model_runner.py:2602] Starting to load model Qwen/Qwen2.5-32B-Instruct...
+(EngineCore_DP0 pid=245) ERROR 12-21 09:15:58 [core.py:1346] EngineCore failed to start.
+(EngineCore_DP0 pid=245) ERROR 12-21 09:15:58 [core.py:1346] torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 270.00 MiB.
+GPU 0 has a total capacity of 22.03 GiB of which 105.81 MiB is free.
+(APIServer pid=1) RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}

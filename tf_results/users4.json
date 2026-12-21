@@ -1,0 +1,29 @@
+{
+  "model": "qwen-4-35b-a3b",
+  "base_url": "https://models.jarvislabs.net/v1",
+  "users": 4,
+  "requests": 16,
+  "seed": 1,
+  "input_tokens": 512,
+  "output_tokens": 64,
+  "ignore_eos": true,
+  "timestamp_ist": "2026-12-21 11:40 IST",
+  "load": {
+    "users": 4,
+    "requests": 16,
+    "ok": 16,
+    "errors": 0,
+    "wall_s": 2.7285075999971014,
+    "output_tokens": 1024,
+    "output_tok_per_s": 375.2967373083688,
+    "prompt_tokens_mean": 539,
+    "req_per_s": 5.864011520443262,
+    "ttft_p50_s": 0.37181864999001846,
+    "ttft_p95_s": 0.5142313999895123,
+    "itl_mean_ms": 4.619339186579704,
+    "latency_p95_s": 0.7714701500008232,
+    "sample_errors": [],
+    "rate_limited": 0,
+    "retry_after": []
+  }
+}
