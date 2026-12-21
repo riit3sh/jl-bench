@@ -67,6 +67,35 @@ def finding(recs: list[dict]) -> Optional[str]:
             f"{limited} of {total} requests were rate-limited (HTTP 429).")
 
 
+def load_saved(out_dir: str) -> list[dict]:
+    recs = [json.loads(p.read_text(encoding="utf-8")) for p in Path(out_dir).glob("users*.json")]
+    if not recs:
+        raise SystemExit(f"no users*.json results in {out_dir}")
+    return sorted(recs, key=lambda r: r["users"])
+
+
+def print_summary(recs: list[dict]) -> None:
+    """Terminal table, same style as `jlbench report` (this is what the demo GIF shows)."""
+    from rich.console import Console
+    from rich.table import Table
+
+    first = recs[0]
+    t = Table(title=f"{first['model']} · {first['timestamp_ist']} · n={first['requests']} requests per level")
+    for col in ("users", "tok/s", "TTFT p50", "TTFT p95", "errors", "429s"):
+        t.add_column(col, justify="right")
+    for r in recs:
+        L = r["load"]
+        t.add_row(str(r["users"]), str(math.floor(L["output_tok_per_s"])),
+                  "-" if L["ttft_p50_s"] is None else f"{L['ttft_p50_s']:.2f}s",
+                  "-" if L["ttft_p95_s"] is None else f"{L['ttft_p95_s']:.2f}s",
+                  f"{L['errors']}/{L['requests']}", str(L["rate_limited"]))
+    console = Console()
+    console.print(t)
+    head = finding(recs)
+    if head:
+        console.print(f"[bold]Finding:[/bold] {head}")
+
+
 def write_report(recs: list[dict], out_dir: str, thinking: bool = False) -> Path:
     first = recs[0]
     lines = [f"# jl-bench load test: {first['model']}", "",

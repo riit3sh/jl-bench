@@ -113,23 +113,32 @@ def report(
 
 @app.command()
 def load(
-    model: Annotated[str, typer.Option(help="Model id on the endpoint, e.g. from `jl models list`.")],
+    model: Annotated[Optional[str], typer.Option(help="Model id on the endpoint, e.g. from `jl models list`.")] = None,
     base_url: Annotated[str, typer.Option(help="Any running OpenAI-compatible endpoint.")] =
         "https://models.jarvislabs.net/v1",
     users: Annotated[str, typer.Option(help="Concurrent users levels to compare.")] = "1,4,16",
-    requests: Annotated[int, typer.Option(help="Requests per users level (same prompts each level).")] = 16,
+    requests: Annotated[int, typer.Option(help="Requests per users level (fresh prompts, same shape).")] = 16,
     input_tokens: int = 512,
     output_tokens: int = 64,
     out: str = "tf_results",
+    replay: Annotated[Optional[str], typer.Option(help="Re-render a saved run's table from its folder. "
+                                                       "No API calls.")] = None,
 ):
     """Load-test an endpoint that is already running (e.g. Token Factory). No deployment, no GPU rental."""
     from jlbench import endpoint, jarvis
 
+    if replay:
+        endpoint.print_summary(endpoint.load_saved(replay))
+        return
+    if not model:
+        raise typer.BadParameter("pass --model (or --replay <folder>)")
     recs = endpoint.run_levels(base_url, jarvis.api_key(), model, [int(x) for x in users.split(",")],
                                requests=requests, input_tokens=input_tokens, output_tokens=output_tokens,
                                out_dir=out, log=typer.echo)
     thinking = base_url.rstrip("/") == endpoint.TOKEN_FACTORY_URL and jarvis.is_thinking_model(model)
-    typer.echo(f"\nwrote {endpoint.write_report(recs, out, thinking=thinking)}")
+    path = endpoint.write_report(recs, out, thinking=thinking)
+    endpoint.print_summary(recs)
+    typer.echo(f"\nwrote {path}")
 
 
 @app.command()

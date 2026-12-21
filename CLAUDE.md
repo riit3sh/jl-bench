@@ -1,8 +1,9 @@
 # jl-bench: rules for Claude Code
 
-Purpose: one command that tells a Jarvislabs Serverless customer which `--concurrent` value gives the most
-tokens/sec within a latency target, measured on real deployments. Audience: an inference CTO. Small, correct,
-honest > feature-rich.
+Purpose: measure LLM inference on Jarvislabs under concurrent load, in one command each.
+`jlbench load` load-tests an endpoint that is already running (Token Factory by default) across users levels;
+`jlbench sweep` deploys a model once per Serverless `--concurrent` value and finds the most tokens/sec within a
+latency target. Small, correct, honest > feature-rich.
 
 ## Map
 - `jlbench/sweep.py`: deploy per `--concurrent`, wait for first token, load test, delete in `finally`.

@@ -1,5 +1,5 @@
 # Records docs/demo.gif with VHS (https://github.com/charmbracelet/vhs), from the repo root:  vhs docs/demo.tape
-# Shows the real Token Factory result saved in tf_results/ (no API calls, costs nothing) and the doctor example.
+# Replays the real Token Factory result saved in tf_results/ (no API calls, costs nothing), then the doctor example.
 Output docs/demo.gif
 Set Shell "powershell"
 Set FontSize 15
@@ -15,7 +15,7 @@ Enter
 Sleep 1s
 Show
 
-Type "cat tf_results/REPORT.md"
+Type "jlbench load --replay tf_results"
 Sleep 400ms
 Enter
 Sleep 6s

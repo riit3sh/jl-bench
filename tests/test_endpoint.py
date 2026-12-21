@@ -79,6 +79,21 @@ def test_cli_load_end_to_end(tmp_path, monkeypatch):
     assert (tmp_path / "REPORT.md").exists()
 
 
+def test_replay_renders_saved_results_without_api_calls(tmp_path, monkeypatch):
+    with MockServer(concurrent=8) as srv:
+        run_levels(srv.base_url, "k", "m", [1, 4], requests=4, input_tokens=16, output_tokens=5,
+                   out_dir=str(tmp_path), **quiet)
+
+    def no_api():
+        raise AssertionError("replay must not call the API")
+    monkeypatch.setattr(jarvis, "api_key", no_api)
+    monkeypatch.setattr(jarvis, "client", no_api)
+    r = CliRunner().invoke(app, ["load", "--replay", str(tmp_path)])
+    assert r.exit_code == 0, r.output
+    assert "TTFT p95" in r.output and "429s" in r.output and "Finding:" in r.output and "n=4" in r.output
+    assert CliRunner().invoke(app, ["load"]).exit_code != 0  # neither --model nor --replay
+
+
 def test_doctor_explains_api_errors_when_logs_are_empty():
     msg = diagnose("", "m", api_error="Failed to create filesystem for deployment: Not enough credits to "
                                       "create a filesystem.")
